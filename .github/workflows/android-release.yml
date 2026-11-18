@@ -1,0 +1,51 @@
+name: Android release (signed)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['mobile-v*']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate native Android project
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: Restore release keystore
+        run: echo "${{ secrets.INVESTO_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/investo-release.jks"
+
+      - name: Build signed APK and AAB
+        working-directory: mobile/android
+        env:
+          INVESTO_KEYSTORE_PATH: ${{ runner.temp }}/investo-release.jks
+          INVESTO_KEYSTORE_PASSWORD: ${{ secrets.INVESTO_KEYSTORE_PASSWORD }}
+          INVESTO_KEY_ALIAS: ${{ secrets.INVESTO_KEY_ALIAS }}
+          INVESTO_KEY_PASSWORD: ${{ secrets.INVESTO_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease bundleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: investo-android-release
+          path: |
+            mobile/android/app/build/outputs/apk/release/*.apk
+            mobile/android/app/build/outputs/bundle/release/*.aab

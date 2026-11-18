@@ -20,9 +20,9 @@
     },
     "android": {
       "adaptiveIcon": {
-          "foregroundImage": "./assets/android-icon-foreground.png",
-          "backgroundColor": "#0f2167"
-        },
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundColor": "#0f2167"
+      },
       "package": "bi.investo.app",
       "permissions": [
         "android.permission.RECORD_AUDIO",
@@ -55,7 +55,8 @@
           "icon": "./assets/android-icon-monochrome.png",
           "color": "#0f2167"
         }
-      ]
+      ],
+      "./plugins/withReleaseSigning"
     ],
     "scheme": "investo",
     "extra": {

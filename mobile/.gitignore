@@ -18,3 +18,6 @@ yarn-error.*
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+
+# Release signing credentials (never commit)
+credentials/
