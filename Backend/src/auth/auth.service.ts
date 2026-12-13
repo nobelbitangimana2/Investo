@@ -252,15 +252,10 @@ export class AuthService {
     const refreshExpiry = this.config.get<string>('JWT_REFRESH_EXPIRY') ?? '604800'; // 7 days
 
     // Convert string durations to seconds for @nestjs/jwt v11 compatibility
-    const toSeconds = (val: string): number => {
-      if (val.endsWith('m')) return parseInt(val) * 60;
-      if (val.endsWith('h')) return parseInt(val) * 3600;
-      if (val.endsWith('d')) return parseInt(val) * 86400;
-      if (val.endsWith('s')) return parseInt(val);
-      const num = parseInt(val, 10);
-      if (!isNaN(num)) return num; // plain number = already seconds
-      return 900; // fallback: 15 minutes
-    };const multipliers: Record<string, number> = { s: 1, m: 60, h: 3600, d: 86400 };
+    const toSeconds = (val: string, fallback: number): number => {
+      const match = /^(\d+)\s*([smhd])?$/i.exec(val.trim());
+      if (!match) return fallback;
+      const multipliers: Record<string, number> = { s: 1, m: 60, h: 3600, d: 86400 };
       const unit = (match[2] || 's').toLowerCase();
       return parseInt(match[1], 10) * multipliers[unit];
     };
